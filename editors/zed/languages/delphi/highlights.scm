@@ -7,8 +7,15 @@
 ; theme syntax keys map directly (keyword, type, function, string, number,
 ; boolean, comment, operator, property, attribute, preproc, punctuation.*).
 ;
-; NOTE ON ORDER: tree-sitter-highlight resolves the FIRST matching pattern for a
-; node, so specific patterns are listed before general ones.
+; NOTE ON ORDER: Zed lets the LAST matching pattern win for a node, and a capture
+; on an inner node hides the one on the node around it. So general patterns come
+; first, and types / routine names are captured on the identifier itself.
+
+; ---------------------------------------------------------------------------
+; Identifiers -- least specific, so listed first
+; ---------------------------------------------------------------------------
+
+(identifier) @variable
 
 ; ---------------------------------------------------------------------------
 ; Comments
@@ -69,7 +76,7 @@
   (kRequires)
 ] @keyword
 
-(moduleName) @type
+(moduleName (identifier) @type)
 
 ; ---------------------------------------------------------------------------
 ; Declaration introducers
@@ -270,12 +277,13 @@
 ; Types
 ; ---------------------------------------------------------------------------
 
-(typeref) @type
-(typerefDot) @type
-(typerefPtr) @type
-(typerefTpl) @type
-(genericTpl) @type
-(genericDot) @type
+(typeref (identifier) @type)
+(typerefDot (identifier) @type)
+(typerefPtr (identifier) @type)
+(typerefTpl (identifier) @type)
+(typerefArgs (identifier) @type)
+(genericTpl (identifier) @type)
+(genericDot (identifier) @type)
 (declEnumValue) @constant
 
 ; ---------------------------------------------------------------------------
@@ -306,23 +314,21 @@
 ] @punctuation.delimiter
 
 ; ---------------------------------------------------------------------------
-; Declaration names -- more specific than the bare identifier rule below, so
-; they must be listed first (tree-sitter-highlight takes the first match).
+; Declaration names -- more specific than the rules above, so they are listed
+; after them (the last match wins in Zed).
 ; ---------------------------------------------------------------------------
 
 (declProc name: (identifier) @function)
-(declProc name: (genericDot) @function)
-(declProc name: (genericTpl) @function)
+(declProc name: (genericDot rhs: (identifier) @function))
+(declProc name: (genericTpl entity: (identifier) @function))
 
 (declType name: (identifier) @type)
-(declType name: (genericDot) @type)
-(declType name: (genericTpl) @type)
+(declType name: (genericDot (identifier) @type))
+(declType name: (genericTpl (identifier) @type))
 
 (declProp name: (identifier) @property)
 (declField name: (identifier) @property)
 
-; ---------------------------------------------------------------------------
-; Identifiers -- least specific, listed last
-; ---------------------------------------------------------------------------
-
-(identifier) @variable
+; Routine calls with arguments:  Foo(X)   Obj.Foo(X)
+(exprCall entity: (identifier) @function)
+(exprCall entity: (exprDot rhs: (identifier) @function))

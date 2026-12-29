@@ -1,5 +1,6 @@
 name = "Delphi DFM"
 grammar = "dfm"
+tab_size = 2
 path_suffixes = ["dfm", "fmx"]
 autoclose_before = ",]>"
 
