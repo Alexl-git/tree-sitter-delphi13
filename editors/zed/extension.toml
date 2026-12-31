@@ -1,6 +1,6 @@
 id = "delphi13"
 name = "Delphi 13"
-version = "0.3.1"
+version = "0.3.2"
 schema_version = 1
 description = "Delphi 13 (Object Pascal) and DFM/FMX form support, powered by tree-sitter-delphi13 and tree-sitter-dfm, with optional drag-lint language server."
 repository = "https://github.com/Alexl-git/tree-sitter-delphi13"

@@ -51,7 +51,7 @@ Add to `extensions.toml`, keeping the file sorted:
 [delphi13]
 submodule = "extensions/delphi13"
 path = "editors/zed"
-version = "0.3.0"
+version = "0.3.2"
 ```
 
 `path` is required because the extension lives in a subdirectory of the grammar
