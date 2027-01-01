@@ -45,6 +45,11 @@ const SAMPLE = [
   const crate = /^version = "([^"]+)"/m.exec(read('Cargo.toml'))[1];
   check(ext === crate, `extension.toml ${ext} == Cargo.toml ${crate}`);
 
+  // Toggle comment removes the longest prefix that matches: without '/// ' a doc
+  // comment line is left as a lone '/'. The first entry is the one Zed adds.
+  const prefixes = (/^line_comments = \[(.*)\]/m.exec(read('languages/delphi/config.toml')) || [, ''])[1];
+  check(prefixes.startsWith('"// "') && prefixes.includes('"/// "'), `delphi line_comments "// " first, and "/// ": ${prefixes}`);
+
   await Parser.init();
   const langs = { delphi: await Parser.Language.load(wasm[0]), dfm: await Parser.Language.load(wasm[1]) };
   const queries = {};
